@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: e37bf8592117a41d5996ad00042557a2
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 271348
+  packageName: Find References To Asset
+  packageVersion: 1.0.1
+  assetPath: Assets/_ThirdParty/Tools/Find References To Asset/Editor/FindReferencesToAsset.Editor.asmdef
+  uploadId: 805046

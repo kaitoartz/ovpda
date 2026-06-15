@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 171c352858b1dfa45bba9292339f936e
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 312317
+  packageName: Vertex Color Debugger
+  packageVersion: 1.0
+  assetPath: Assets/Vertex Color Debugger/Editor/VertexColorDebuggerAssembly.asmdef
+  uploadId: 736090

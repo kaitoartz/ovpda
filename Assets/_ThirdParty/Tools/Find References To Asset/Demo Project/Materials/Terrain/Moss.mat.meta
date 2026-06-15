@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 45e9ecb865998490b9ad3eaff76b80bf
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 271348
+  packageName: Find References To Asset
+  packageVersion: 1.0.1
+  assetPath: Assets/_ThirdParty/Tools/Find References To Asset/Demo Project/Materials/Terrain/Moss.mat
+  uploadId: 805046

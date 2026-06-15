@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 61b37afba46da443e84c34ef99bebd9b
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 271348
+  packageName: Find References To Asset
+  packageVersion: 1.0.1
+  assetPath: Assets/_ThirdParty/Tools/Find References To Asset/Editor/FindReferencesToAsset.cs
+  uploadId: 805046

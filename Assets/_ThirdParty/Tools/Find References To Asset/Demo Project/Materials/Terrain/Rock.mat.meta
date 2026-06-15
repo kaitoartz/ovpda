@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 5ab667a9c3041446eabc478d774e8985
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 271348
+  packageName: Find References To Asset
+  packageVersion: 1.0.1
+  assetPath: Assets/_ThirdParty/Tools/Find References To Asset/Demo Project/Materials/Terrain/Rock.mat
+  uploadId: 805046

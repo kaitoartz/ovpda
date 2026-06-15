@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 6bc29b43e8b35934693381debb427741
+DefaultImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 312317
+  packageName: Vertex Color Debugger
+  packageVersion: 1.0
+  assetPath: Assets/Vertex Color Debugger/Demo/URP_Demo.unity
+  uploadId: 736090

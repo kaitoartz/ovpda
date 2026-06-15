@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7064a597d85b0374b80904cbac42a4b5, type: 3}
+  m_Name: FootstepData
+  m_EditorClassIdentifier: 
+  walkDistance: 0.9
+  runDistance: 1.3
+  defaultVolume: 0.5
+  groundLayerMask:
+    serializedVersion: 2
+    m_Bits: 256
+  textureFootsteps:
+  - name: Grass
+    texture: {fileID: 2800000, guid: 027dbaacf0fe285418e7152fbfbeb859, type: 3}
+    footstepSounds:
+    - {fileID: 8300000, guid: 32527e1a78dd24b4da4e5be203ae218a, type: 3}
+    - {fileID: 8300000, guid: 5e0dc5d2b724ddc4299a43d7c82797c4, type: 3}
+    - {fileID: 8300000, guid: 27d5fbe19f6f3e94eb7c5a38a2e149b2, type: 3}
+    - {fileID: 8300000, guid: 1e2245c1f7efb4842a3e7e3b467555c6, type: 3}
+    volumeMultiplier: 0.5
+    pitchVariation: 0.1
+    terrainLayerIndex: 0
+  - name: Dirt
+    texture: {fileID: 2800000, guid: 75da3abb4fb6c1644a8398fe37e216ce, type: 3}
+    footstepSounds:
+    - {fileID: 8300000, guid: 32527e1a78dd24b4da4e5be203ae218a, type: 3}
+    - {fileID: 8300000, guid: 5e0dc5d2b724ddc4299a43d7c82797c4, type: 3}
+    - {fileID: 8300000, guid: 27d5fbe19f6f3e94eb7c5a38a2e149b2, type: 3}
+    - {fileID: 8300000, guid: 1e2245c1f7efb4842a3e7e3b467555c6, type: 3}
+    volumeMultiplier: 0.5
+    pitchVariation: 0.1
+    terrainLayerIndex: 0
+  - name: Stone
+    texture: {fileID: 2800000, guid: 9eecced41e87a9449a75b56d4cab5761, type: 3}
+    footstepSounds:
+    - {fileID: 8300000, guid: 34dc3de4254246d4b9129da1f6280a52, type: 3}
+    - {fileID: 8300000, guid: 80d7777f3cc856d4fbd3ac2cacd5ea7f, type: 3}
+    - {fileID: 8300000, guid: 917e2fd3d36343c44880f799a11e3786, type: 3}
+    - {fileID: 8300000, guid: 13c895b4f2a4ce5489eb2edb2ed7ec55, type: 3}
+    volumeMultiplier: 0.5
+    pitchVariation: 0.1
+    terrainLayerIndex: 0
+  defaultFootstepSounds:
+  - {fileID: 8300000, guid: 34dc3de4254246d4b9129da1f6280a52, type: 3}
+  - {fileID: 8300000, guid: 80d7777f3cc856d4fbd3ac2cacd5ea7f, type: 3}
+  - {fileID: 8300000, guid: 917e2fd3d36343c44880f799a11e3786, type: 3}
+  - {fileID: 8300000, guid: 13c895b4f2a4ce5489eb2edb2ed7ec55, type: 3}

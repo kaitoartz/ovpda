@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 98ac8cbb3586e4fe2828d63d357ec19e
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 271348
+  packageName: Find References To Asset
+  packageVersion: 1.0.1
+  assetPath: Assets/_ThirdParty/Tools/Find References To Asset/Demo Project/ScriptableObjects/ScriptableObject
+    2.asset
+  uploadId: 805046

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: aa4765d3ad24aa54e82b92b06fd3eb93
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 312317
+  packageName: Vertex Color Debugger
+  packageVersion: 1.0
+  assetPath: Assets/Vertex Color Debugger/Demo/Materials/M_VertexDemoCube.mat
+  uploadId: 736090

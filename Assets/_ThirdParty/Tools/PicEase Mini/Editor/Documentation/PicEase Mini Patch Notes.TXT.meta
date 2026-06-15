@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 30766cd3f0340e74ead828aa5b227adf
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 314430
+  packageName: PicEase Mini
+  packageVersion: 1.5.0
+  assetPath: Assets/PicEase Mini/Editor/Documentation/PicEase Mini Patch Notes.TXT
+  uploadId: 792156

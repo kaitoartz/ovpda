@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 53189591728fb483e9e8a8366c9e7c90
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 271348
+  packageName: Find References To Asset
+  packageVersion: 1.0.1
+  assetPath: Assets/_ThirdParty/Tools/Find References To Asset/Demo Project/Prefabs/Geometry/Capsule.prefab
+  uploadId: 805046

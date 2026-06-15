@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 1a7f4c4444b943e4882654d944acecd4
+ComputeShaderImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 314430
+  packageName: PicEase Mini
+  packageVersion: 1.5.0
+  assetPath: Assets/PicEase Mini/Editor/Shaders/PicEaseMini_Image.compute
+  uploadId: 792156

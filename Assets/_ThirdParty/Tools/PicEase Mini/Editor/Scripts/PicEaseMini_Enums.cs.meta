@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 5d7dca5d663a5d840b8b8a11abec4899
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 314430
+  packageName: PicEase Mini
+  packageVersion: 1.5.0
+  assetPath: Assets/PicEase Mini/Editor/Scripts/PicEaseMini_Enums.cs
+  uploadId: 792156

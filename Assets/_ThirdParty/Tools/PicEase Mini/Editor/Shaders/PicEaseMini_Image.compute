@@ -1,0 +1,827 @@
+#pragma kernel CSMain
+Texture2D<float4> InputTexture;
+RWTexture2D<float4> Result;
+
+#define MAX_COLOR_REPLACEMENTS 20
+int ColorReplacementCount;
+float3 SourceColors[MAX_COLOR_REPLACEMENTS];
+float3 TargetColors[MAX_COLOR_REPLACEMENTS];
+float ColorizeThreshold;
+float ColorizeSmoothness;
+
+static const float ZERO = 0.0;
+static const float HALF_CONST = 0.5;
+static const float ONE = 1.0;
+static const float ONE_THIRD = (ONE / 3.0);
+static const float ONE_SIXTH = (ONE / 6.0);
+static const float TWO = 2.0;
+static const float TWO_THIRDS = (TWO / 3.0);
+static const float THREE = 3.0;
+static const float FOUR = 4.0;
+static const float SIX = 6.0;
+static const float EPSILON = 1e-5;
+static const float TWO_PI = 6.283185307;
+static const float MAGNITUDE_SCALE = 0.01;
+static const float MAGNITUDE_SCALE_02 = (MAGNITUDE_SCALE * 0.2);
+static const float MAGNITUDE_SCALE_05 = (MAGNITUDE_SCALE * HALF_CONST);
+static const float MAGNITUDE_SCALE_06 = (MAGNITUDE_SCALE * 0.6);
+static const float MAGNITUDE_SCALE_09 = (MAGNITUDE_SCALE * 0.9);
+static const float MAGNITUDE_SCALE_3 = (MAGNITUDE_SCALE * 3.0);
+static const float HUE_SCALE = (ONE / 360.0);
+static const float GAMMA = 2.2;
+static const float INV_GAMMA = (ONE / GAMMA);
+static const float CONTRAST_MIDPOINT = 0.15;
+static const float3 LUMINANCE_WEIGHTS = float3(0.2126, 0.7152, 0.0722);
+static const float GAMMA_WHITE = 0.3;
+static const float HIGHLIGHT_THRESHOLD = 0.1;
+static const float HIGHLIGHT_SMOOTHNESS = 0.5;
+static const float KERNEL[25] =
+{
+    1, 4, 7, 4, 1,
+    4, 16, 26, 16, 4,
+    7, 26, 41, 26, 7,
+    4, 16, 26, 16, 4,
+    1, 4, 7, 4, 1
+};
+static const float KERNELSUM = 273.0;
+static const float BLOOM_THRESHOLD = 0.02;
+static const float BLOOM_SCALE = 0.04;
+static const float SHARPEN_THRESHOLD = 0.005;
+static const float SHARPEN_THRESHOLD_SQR = SHARPEN_THRESHOLD * SHARPEN_THRESHOLD;
+static const float CLARITY_SCALE = 0.06;
+static const int SMOOTH_FILTERSIZE = 3;
+static const int SMOOTH_HALFSIZE = (SMOOTH_FILTERSIZE / 2);
+static const float BLUR_MIN_SIGMA = 0.5f;
+static const float BLUR_MAX_SIGMA_NEG = 5.0f;
+static const float BLUR_MAX_SIGMA_POS = 50.0f;
+static const int BLUR_RINGS = 6;
+static const int BLUR_RINGS_SAMPLE = 9;
+static const float GLAMOUR_HIGHLIGHT_START = 0.5;
+static const float GLAMOUR_HIGHLIGHT_RANGE = 0.35;
+static const float GLAMOUR_HIGHLIGHT_INV_RANGE = (ONE / GLAMOUR_HIGHLIGHT_RANGE);
+static const float GLAMOUR_GLOW_GAIN = 0.85;
+static const float3 GLAMOUR_HALATION_TINT = float3(0.10, 0.04, 0.00);
+static const float GLAMOUR_MICRO_REDUCE = 0.35;
+static const float GLAMOUR_EXPOSURE_GAIN = 0.35;
+static const float GLAMOUR_CONTRAST_NEG = -0.5;
+static const float3 GLAMOUR_WARM_TINT = float3(1.00, 0.96, 0.92);
+static const float GLAMOUR_WARM_STRENGTH = 0.6;
+static const float GLAMOUR_NEG_REMOVE_GLOW = 0.5;
+static const float GLAMOUR_NEG_CONTRAST = 0.5;
+static const float GLAMOUR_NEG_EXPOSURE_PULL = 0.3;
+static const float GLAMOUR_NEG_CONTRAST_DAMP = 0.6;
+static const float3 GLAMOUR_COOL_TINT = float3(0.94, 1.00, 1.08);
+static const float GLAMOUR_COOL_STRENGTH = 0.6;
+static const float DEHAZE_MAX_THRESHOLD = 0.99;
+static const int DEHAZE_FILTERSIZE = 6;
+static const int DEHAZE_HALFSIZE = (DEHAZE_FILTERSIZE / TWO);
+static const float DEHAZE_MASK_LOW = 0.20;
+static const float DEHAZE_MASK_HIGH = 0.90;
+static const float DEHAZE_K_BASE = 0.60;
+static const float DEHAZE_K_HIGHLIGHT = 0.3;
+static const float DEHAZE_CONTRAST_SOFT = 0.32;
+static const float DEHAZE_SOFTFOCUS_BLEND = 0.25;
+static const float DEHAZE_DESAT_BLEND = 0.16;
+static const float GRAIN_SCALE_SMALL = 0.25;
+static const float GRAIN_SCALE_LARGE = 5.0;
+static const float GRAIN_SEED = 12.444;
+static const float VIGNETTE_START = 0.2;
+static const float VIGNETTE_END = 1.0;
+static const float CA_MAX_SHIFT_PX = 8.0;
+static const float CA_RADIAL_POWER = 2.5;
+static const float2 NOISE_VEC = float2(12.9898, 78.233);
+static const float NOISE_SCALE = 43758.5453;
+static const float MIN_BLOCK_SIZE = 16.0;
+static const float MAX_BLOCK_SIZE = 128.0;
+static const float POSTERIZE_LOW_MIN = 2.0;
+static const float POSTERIZE_LOW_MAX = 12.0;
+static const float POSTERIZE_HIGH_MIN = 12.0;
+static const float POSTERIZE_HIGH_MAX = 24.0;
+static const float POSTERIZE_SOFT_MAX = 0.35;
+static const int2 SOBEL_OFFSETS[9] =
+{
+    int2(-1, -1), int2(0, -1), int2(1, -1),
+    int2(-1, 0), int2(0, 0), int2(1, 0),
+    int2(-1, 1), int2(0, 1), int2(1, 1)
+};
+static const float SOBEL_X[9] =
+{
+    -1, 0, 1,
+    -2, 0, 2,
+    -1, 0, 1
+};
+static const float SOBEL_Y[9] =
+{
+    -1, -2, -1,
+     0, 0, 0,
+     1, 2, 1
+};
+static const float SOBEL_STRENGTH = 2;
+static const float SOBEL_THRESHOLD = 0.04;
+static const float THRESHOLD_RANGE = (ONE - SOBEL_THRESHOLD) + EPSILON;
+
+float VibranceMagnitude;
+float SaturationMagnitude;
+float TemperatureMagnitude;
+float TintMagnitude;
+float HueMagnitude;
+float GammaMagnitude;
+float BrightnessMagnitude;
+float ExposureMagnitude;
+float ContrastMagnitude;
+float BlackMagnitude;
+float WhiteMagnitude;
+float ShadowMagnitude;
+float HighlightMagnitude;
+float BloomMagnitude;
+float SharpenMagnitude;
+float ClarityMagnitude;
+float SmoothMagnitude;
+float BlurMagnitude;
+float GlamourMagnitude;
+float DehazeMagnitude;
+float GrainMagnitude;
+float VignetteMagnitude;
+float ChromaticAberrationMagnitude;
+float PixelateMagnitude;
+float PosterizeMagnitude;
+float SobelEdgeMagnitude;
+
+float apply_vibrance(float s, float magnitude)
+{
+    magnitude *= MAGNITUDE_SCALE;
+    return s * (ONE + magnitude * (ONE - s));
+}
+
+float apply_saturation(float s, float magnitude)
+{
+    magnitude *= MAGNITUDE_SCALE;
+    float maxScale = (magnitude < ZERO) ? ONE + magnitude : ONE + magnitude;
+    return saturate(s * maxScale);
+}
+
+float3 apply_temperature(float3 rgb, float magnitude)
+{
+    float t = magnitude * MAGNITUDE_SCALE_05;
+    float r_scale = exp(t);
+    float b_scale = exp(-t);
+    rgb.r *= r_scale;
+    rgb.b *= b_scale;
+    return saturate(rgb);
+}
+
+float3 apply_tint(float3 rgb, float magnitude)
+{
+    float alpha = saturate(abs(magnitude) * MAGNITUDE_SCALE_02);
+    float3 tintColor = (magnitude > ZERO) ? float3(ZERO, ONE, ZERO) : float3(ONE, ZERO, ONE);
+    return lerp(rgb, tintColor, alpha);
+}
+
+float apply_hue(float h, float magnitude)
+{
+    return frac(h + magnitude * HUE_SCALE);
+}
+
+float3 apply_gamma(float3 rgb, float magnitude)
+{
+    float gammaValue = max(EPSILON, ONE + magnitude * MAGNITUDE_SCALE);
+    float3 clampedRGB = max(rgb, ZERO);
+    float3 corrected = pow(clampedRGB, (ONE / gammaValue));
+    return saturate(corrected);
+}
+
+float3 apply_brightness(float3 rgb, float magnitude)
+{
+    float scale = (magnitude >= ZERO) ? MAGNITUDE_SCALE_3 : MAGNITUDE_SCALE;
+    float factor = ONE + magnitude * scale;
+    return saturate(rgb * factor);
+}
+
+float3 LinearizeColor(float3 color)
+{
+    color = max(color, ZERO);
+    return pow(color, GAMMA);
+}
+
+float3 ApplyGammaCorrection(float3 color)
+{
+    color = max(color, ZERO);
+    return pow(color, INV_GAMMA);
+}
+
+float3 apply_exposure(float3 rgb, float magnitude)
+{
+    magnitude *= MAGNITUDE_SCALE_3;
+    float3 rgb_linear = LinearizeColor(rgb);
+    float factor = pow(TWO, magnitude);
+    rgb_linear *= factor;
+    return saturate(ApplyGammaCorrection(rgb_linear));
+}
+
+float3 apply_contrast(float3 rgb, float magnitude)
+{
+    magnitude *= MAGNITUDE_SCALE;
+    float contrast = ONE + magnitude;
+    rgb = (rgb - CONTRAST_MIDPOINT) * contrast + CONTRAST_MIDPOINT;
+    return saturate(rgb);
+}
+
+float calculate_luminance(float3 rgb)
+{
+    return dot(rgb, LUMINANCE_WEIGHTS);
+}
+
+float3 apply_black(float3 rgb, float magnitude)
+{
+    float B = magnitude * MAGNITUDE_SCALE_02;
+    float luminance = calculate_luminance(rgb);
+    float luminanceFactor = ONE - luminance;
+    float adjusted_B = B * luminanceFactor;
+    rgb = saturate(rgb - adjusted_B);
+    return rgb;
+}
+
+float3 apply_white(float3 rgb, float magnitude)
+{
+    float W = magnitude * MAGNITUDE_SCALE_05;
+    float luminance = calculate_luminance(rgb);
+    float factor = pow(luminance, GAMMA_WHITE);
+    rgb = saturate(rgb + W * factor);
+    return rgb;
+}
+
+float3 apply_shadow(float3 rgb, float magnitude)
+{
+    float luminance = calculate_luminance(rgb);
+    float adjusted_magnitude = magnitude * MAGNITUDE_SCALE;
+    float shadow_mask = ONE - smoothstep(ZERO, HALF_CONST, luminance);
+    float3 adjusted_rgb = pow(rgb, ONE - adjusted_magnitude * shadow_mask);
+    return saturate(adjusted_rgb);
+}
+
+float3 apply_highlight(float3 rgb, float magnitude)
+{
+    float luminance = calculate_luminance(rgb);
+    float highlightFactor = saturate((luminance - HIGHLIGHT_THRESHOLD) / max(HIGHLIGHT_SMOOTHNESS, EPSILON));
+    float scale = ONE + (magnitude * highlightFactor * MAGNITUDE_SCALE);
+    return saturate(rgb * scale);
+}
+
+float3 apply_bloom(uint2 id, float3 rgb, uint2 texSize)
+{
+    float3 blurred_rgb = float3(ZERO, ZERO, ZERO);
+    int index = 0;
+    for (int y = -2; y <= 2; ++y)
+    {
+        int coord_y = clamp(int(id.y) + y, 0, int(texSize.y) - 1);
+        for (int x = -2; x <= 2; ++x)
+        {
+            int coord_x = clamp(int(id.x) + x, 0, int(texSize.x) - 1);
+            float3 sample_rgb = InputTexture[uint2(coord_x, coord_y)].rgb;
+            blurred_rgb += sample_rgb * KERNEL[index++];
+        }
+    }
+    blurred_rgb /= KERNELSUM;
+
+    float3 bright_blurred_rgb = max(blurred_rgb - BLOOM_THRESHOLD, ZERO);
+    float bloom_amount = BloomMagnitude * BLOOM_SCALE;
+    rgb += bright_blurred_rgb * bloom_amount;
+    return saturate(rgb);
+}
+
+float3 apply_sharpen(uint2 id, float3 rgb, uint2 texSize)
+{
+    int2 coord_left = int2(max(int(id.x) - 1, 0), int(id.y));
+    int2 coord_right = int2(min(int(id.x) + 1, int(texSize.x) - 1), int(id.y));
+    int2 coord_up = int2(int(id.x), max(int(id.y) - 1, 0));
+    int2 coord_down = int2(int(id.x), min(int(id.y) + 1, int(texSize.y) - 1));
+
+    float3 rgb_left = InputTexture[uint2(coord_left)].rgb;
+    float3 rgb_right = InputTexture[uint2(coord_right)].rgb;
+    float3 rgb_up = InputTexture[uint2(coord_up)].rgb;
+    float3 rgb_down = InputTexture[uint2(coord_down)].rgb;
+    float3 rgb_center = rgb;
+
+    float3 laplacian = (rgb_center * FOUR) - (rgb_left + rgb_right + rgb_up + rgb_down);
+    float alpha = SharpenMagnitude * MAGNITUDE_SCALE_09;
+    float3 result_rgb = rgb;
+ 
+    if (dot(laplacian, laplacian) > (SHARPEN_THRESHOLD_SQR))
+    {
+        result_rgb += alpha * laplacian;
+    }
+
+    return saturate(result_rgb);
+}
+
+float3 apply_clarity(uint2 id, float3 rgb, uint2 texSize)
+{
+    float3 blurred_rgb = float3(ZERO, ZERO, ZERO);
+    int index = 0;
+    for (int y = -2; y <= 2; y++)
+    {
+        int coord_y = clamp(int(id.y) + y, 0, int(texSize.y) - 1);
+        for (int x = -2; x <= 2; x++)
+        {
+            int coord_x = clamp(int(id.x) + x, 0, int(texSize.x) - 1);
+            float3 sample_rgb = InputTexture[uint2(coord_x, coord_y)].rgb;
+            blurred_rgb += sample_rgb * KERNEL[index];
+            index++;
+        }
+    }
+    blurred_rgb /= KERNELSUM;
+
+    float3 high_pass = rgb - blurred_rgb;
+    float alpha = ClarityMagnitude * CLARITY_SCALE;
+    float3 result_rgb = rgb + alpha * high_pass;
+    return saturate(result_rgb);
+}
+
+float3 apply_smooth(uint2 id, float3 rgb, uint2 texSize)
+{
+    float3 sum = float3(ZERO, ZERO, ZERO);
+    
+    for (int y = -SMOOTH_HALFSIZE; y <= SMOOTH_HALFSIZE; y++)
+    {
+        int coordY = clamp((int) id.y + y, 0, (int) texSize.y - 1);
+        for (int x = -SMOOTH_HALFSIZE; x <= SMOOTH_HALFSIZE; x++)
+        {
+            int coordX = clamp((int) id.x + x, 0, (int) texSize.x - 1);
+            sum += InputTexture[uint2(coordX, coordY)].rgb;
+        }
+    }
+
+    sum /= (SMOOTH_FILTERSIZE * SMOOTH_FILTERSIZE);
+    float alpha = SmoothMagnitude * MAGNITUDE_SCALE_09;
+    float3 smoothedColor = lerp(rgb, sum, alpha);
+    return saturate(smoothedColor);
+}
+
+float3 apply_blur(uint2 id, float3 rgb, uint2 texSize)
+{
+    float magnitude = BlurMagnitude;
+    float magnitudeAbs = abs(magnitude);
+    float alpha = saturate(magnitudeAbs * MAGNITUDE_SCALE_09);
+    
+    float normalized = saturate(magnitudeAbs);
+    float sigma = (magnitude < ZERO) ? lerp(BLUR_MIN_SIGMA, BLUR_MAX_SIGMA_NEG, normalized) : lerp(BLUR_MIN_SIGMA, BLUR_MAX_SIGMA_POS, normalized);
+
+    float3 sum = float3(ZERO, ZERO, ZERO);
+    float totalWeight = ZERO;
+
+    float3 centerColor = InputTexture[id.xy].rgb;
+    sum += centerColor;
+    totalWeight += ONE;
+
+    [unroll]
+    for (int ring = 1; ring <= BLUR_RINGS; ring++)
+    {
+        float fraction = (float) ring / (float) BLUR_RINGS;
+        float radialDist = fraction * THREE * sigma;
+
+        [unroll]
+        for (int s = 0; s < BLUR_RINGS_SAMPLE; s++)
+        {
+            float angle = TWO_PI * (float) s / (float) BLUR_RINGS_SAMPLE;
+            float2 offset = float2(cos(angle), sin(angle)) * radialDist;
+            float2 neighborCoord = float2(id.xy) + offset;
+            neighborCoord.x = clamp(neighborCoord.x, ZERO, texSize.x - ONE);
+            neighborCoord.y = clamp(neighborCoord.y, ZERO, texSize.y - ONE);
+
+            float dist2 = radialDist * radialDist;
+            float weight = exp(-dist2 / (TWO * sigma * sigma));
+
+            float3 sampleColor = InputTexture[uint2(neighborCoord)].rgb;
+            sum += sampleColor * weight;
+            totalWeight += weight;
+        }
+    }
+
+    float3 blurred = sum / totalWeight;
+    return saturate(lerp(rgb, blurred, alpha));
+}
+
+float3 apply_glamour(uint2 id, float3 rgb, uint2 texSize)
+{
+    float a = abs(GlamourMagnitude) * MAGNITUDE_SCALE_09;
+
+    float3 blurred = float3(ZERO, ZERO, ZERO);
+    int index = 0;
+    [unroll]
+    for (int y = -2; y <= 2; ++y)
+    {
+        int yy = clamp(int(id.y) + y, 0, int(texSize.y) - 1);
+        [unroll]
+        for (int x = -2; x <= 2; ++x)
+        {
+            int xx = clamp(int(id.x) + x, 0, int(texSize.x) - 1);
+            blurred += InputTexture[uint2(xx, yy)].rgb * KERNEL[index++];
+        }
+    }
+    blurred /= KERNELSUM;
+
+    float lum = dot(rgb, LUMINANCE_WEIGHTS);
+    float highlight = saturate(lum * GLAMOUR_HIGHLIGHT_INV_RANGE - GLAMOUR_HIGHLIGHT_START * GLAMOUR_HIGHLIGHT_INV_RANGE);
+
+    float3 bright_blur = max(blurred - BLOOM_THRESHOLD, ZERO);
+    float ah = a * highlight;
+    float3 brightTerm = bright_blur * ah;
+
+    bool positive = (GlamourMagnitude >= ZERO);
+
+    if (positive)
+    {
+        rgb += brightTerm * GLAMOUR_GLOW_GAIN;
+        rgb += brightTerm * GLAMOUR_HALATION_TINT;
+
+        float3 highpass = rgb - blurred;
+        rgb -= highpass * (GLAMOUR_MICRO_REDUCE * a);
+
+        rgb *= (ONE + GLAMOUR_EXPOSURE_GAIN * a);
+
+        float c = GLAMOUR_NEG_CONTRAST * a;
+        rgb = (rgb - CONTRAST_MIDPOINT) * (ONE + c) + CONTRAST_MIDPOINT;
+
+        rgb = lerp(rgb, rgb * GLAMOUR_WARM_TINT, GLAMOUR_WARM_STRENGTH * ah);
+    }
+    else
+    {
+        rgb -= brightTerm * GLAMOUR_NEG_REMOVE_GLOW;
+
+        float cneg = GLAMOUR_CONTRAST_NEG * (GLAMOUR_NEG_CONTRAST_DAMP * a);
+        rgb = (rgb - CONTRAST_MIDPOINT) * (ONE + cneg) + CONTRAST_MIDPOINT;
+        
+        rgb *= (ONE - GLAMOUR_NEG_EXPOSURE_PULL * a);
+        
+        rgb = lerp(rgb, rgb * GLAMOUR_COOL_TINT, GLAMOUR_COOL_STRENGTH * ah);
+    }
+
+    return saturate(rgb);
+}
+
+float3 apply_dehaze(uint2 id, float3 rgb, uint2 texSize)
+{
+    float m0 = DehazeMagnitude;
+    float m = isnan(m0) ? 0.0 : m0;
+    float t = min(DEHAZE_MAX_THRESHOLD, saturate(abs(m) * MAGNITUDE_SCALE_09));
+    float dark = ONE;
+    float3 A = float3(ZERO, ZERO, ZERO);
+    float3 meanCol = float3(ZERO, ZERO, ZERO);
+    int count = 0;
+
+    [unroll]
+    for (int y = -DEHAZE_HALFSIZE; y <= DEHAZE_HALFSIZE; ++y)
+    {
+        int sy = clamp(int(id.y) + y, 0, int(texSize.y) - 1);
+        [unroll]
+        for (int x = -DEHAZE_HALFSIZE; x <= DEHAZE_HALFSIZE; ++x)
+        {
+            int sx = clamp(int(id.x) + x, 0, int(texSize.x) - 1);
+            float3 s = InputTexture[uint2(sx, sy)].rgb;
+
+            dark = min(dark, min(s.r, min(s.g, s.b)));
+            A = max(A, s);
+            meanCol += s;
+            count++;
+        }
+    }
+    meanCol /= (float) max(count, 1);
+
+    float denom = max(ONE - t * dark, EPSILON);
+    float3 posOut = saturate((rgb - t * dark) / denom);
+
+    float lum = dot(rgb, LUMINANCE_WEIGHTS);
+    float hazeMask = smoothstep(DEHAZE_MASK_LOW, DEHAZE_MASK_HIGH, lum);
+    float k = t * (DEHAZE_K_BASE + DEHAZE_K_HIGHLIGHT * hazeMask);
+
+    float3 negOut = lerp(rgb, A, k);
+    float csoft = DEHAZE_CONTRAST_SOFT * t;
+    negOut = (negOut - CONTRAST_MIDPOINT) * (ONE - csoft) + CONTRAST_MIDPOINT;
+    negOut = lerp(negOut, meanCol, DEHAZE_SOFTFOCUS_BLEND * t);
+    float grey = dot(negOut, LUMINANCE_WEIGHTS);
+    negOut = lerp(negOut, grey.xxx, DEHAZE_DESAT_BLEND * t);
+
+    float usePos = step(ZERO, m);
+    float3 outCol = lerp(negOut, posOut, usePos);
+
+    return saturate(outCol);
+}
+
+float3 apply_grain(uint2 id, float3 rgb, uint2 texSize)
+{
+    float normalized = saturate(abs(GrainMagnitude) * MAGNITUDE_SCALE);
+    float scale = (GrainMagnitude < ZERO) ? lerp(ONE, GRAIN_SCALE_SMALL, normalized) : lerp(ONE, GRAIN_SCALE_LARGE, normalized);
+
+    float2 uv = (float2) id / (float2) texSize * scale;
+    float dotVal = dot(uv, NOISE_VEC) + GRAIN_SEED;
+    float rawNoise = sin(dotVal) * NOISE_SCALE;
+    float randomVal = rawNoise - floor(rawNoise);
+    
+    float noise = (randomVal - HALF_CONST) * (GrainMagnitude * MAGNITUDE_SCALE);
+    rgb *= (ONE + noise);
+    
+    return saturate(rgb);
+}
+
+float3 apply_vignette(uint2 id, float3 rgb, uint2 texSize)
+{
+    float2 uv = (float2) id / (float2) texSize;
+    float2 pos = (uv - HALF_CONST) * TWO;
+    float dist = length(pos);
+
+    float edge = smoothstep(VIGNETTE_START, VIGNETTE_END, dist);
+
+    float alpha = abs(VignetteMagnitude) * MAGNITUDE_SCALE_3;
+    float blend = saturate(edge * alpha);
+    
+    float3 vignetteColour = (VignetteMagnitude >= ZERO) ? float3(ZERO, ZERO, ZERO) : float3(ONE, ONE, ONE);
+
+    return lerp(rgb, vignetteColour, blend);
+}
+
+float3 sample_bilinear_uv(float2 uv, uint2 texSize)
+{
+    uv = saturate(uv);
+
+    float2 sizeF = (float2) texSize;
+    float2 posPx = uv * sizeF - HALF_CONST;
+
+    float2 maxPx = sizeF - ONE;
+    posPx = clamp(posPx, ZERO.xx, maxPx);
+
+    float2 p0 = floor(posPx);
+    float2 f = saturate(posPx - p0);
+
+    uint2 p00 = (uint2) p0;
+    uint2 p10 = uint2(min(p00.x + 1, texSize.x - 1), p00.y);
+    uint2 p01 = uint2(p00.x, min(p00.y + 1, texSize.y - 1));
+    uint2 p11 = uint2(p10.x, p01.y);
+
+    float3 c00 = InputTexture[p00].rgb;
+    float3 c10 = InputTexture[p10].rgb;
+    float3 c01 = InputTexture[p01].rgb;
+    float3 c11 = InputTexture[p11].rgb;
+
+    float3 cx0 = lerp(c00, c10, f.x);
+    float3 cx1 = lerp(c01, c11, f.x);
+    return lerp(cx0, cx1, f.y);
+}
+
+float3 apply_chromatic_aberration(uint2 id, float3 rgb, uint2 texSize)
+{
+    float t = saturate(abs(ChromaticAberrationMagnitude) * MAGNITUDE_SCALE_09);
+
+    float2 texSizeF = (float2) texSize;
+    float2 uv = (float2(id) + HALF_CONST) / texSizeF;
+
+    float2 pos = (uv - HALF_CONST.xx) * TWO;
+    float dist = length(pos);
+    float edge = smoothstep(VIGNETTE_START, VIGNETTE_END, dist);
+
+    float len = max(length(pos), EPSILON);
+    float2 dir = pos / len;
+
+    float shiftPx = CA_MAX_SHIFT_PX * t * edge;
+    float2 shiftUV = shiftPx / texSizeF;
+
+    bool positive = (ChromaticAberrationMagnitude >= ZERO);
+
+    float2 rUV_pos = uv + dir * shiftUV;
+    float2 gUV_pos = uv;
+    float2 bUV_pos = uv - dir * shiftUV;
+
+    float2 rUV_neg = uv + dir * (shiftUV * 0.50);
+    float2 gUV_neg = uv - dir * (shiftUV * 0.35);
+    float2 bUV_neg = uv + dir * (shiftUV * 1.00);
+
+    float2 rUV = positive ? rUV_pos : rUV_neg;
+    float2 gUV = positive ? gUV_pos : gUV_neg;
+    float2 bUV = positive ? bUV_pos : bUV_neg;
+    
+    float rS = sample_bilinear_uv(rUV, texSize).r;
+    float gS = sample_bilinear_uv(gUV, texSize).g;
+    float bS = sample_bilinear_uv(bUV, texSize).b;
+
+    float3 ca = float3(rS, gS, bS);
+
+    float blend = saturate(edge * t);
+    return saturate(lerp(rgb, ca, blend));
+}
+
+float3 apply_pixelate(uint2 id, float3 rgb, uint2 texSize)
+{
+    float blockSize_f;
+    if (PixelateMagnitude != ZERO)
+    {
+        float maxBlockSize = (PixelateMagnitude > ZERO) ? MAX_BLOCK_SIZE : MIN_BLOCK_SIZE;
+        blockSize_f = clamp(ONE + abs(PixelateMagnitude) * MAGNITUDE_SCALE * (maxBlockSize - ONE), ONE, maxBlockSize);
+    }
+    else
+    {
+        blockSize_f = ONE;
+    }
+
+    uint blockSize = max(1, (uint) (blockSize_f + HALF_CONST));
+    uint2 blockCoord = (id / blockSize) * blockSize;
+    blockCoord.x = min(blockCoord.x, texSize.x - 1);
+    blockCoord.y = min(blockCoord.y, texSize.y - 1);
+
+    return InputTexture[blockCoord].rgb;
+}
+
+float3 apply_posterize(float3 rgb, float magnitude)
+{
+    float t = saturate(abs(magnitude) * MAGNITUDE_SCALE);
+    float levels = (magnitude < ZERO) ? lerp(POSTERIZE_LOW_MAX, POSTERIZE_LOW_MIN, t) : lerp(POSTERIZE_HIGH_MIN, POSTERIZE_HIGH_MAX, t);
+    levels = max(levels, TWO);
+
+    float3 lin = LinearizeColor(rgb);
+    float slots = max(levels - ONE, ONE);
+    float3 x = lin * slots;
+    float3 i = floor(x);
+    float3 f = x - i;
+
+    float w = POSTERIZE_SOFT_MAX * t / slots;
+    float3 s = smoothstep(HALF_CONST - w, HALF_CONST + w, f);
+
+    float3 lo = i / slots;
+    float3 hi = saturate((i + ONE) / slots);
+    float3 q_lin = lerp(lo, hi, s);
+
+    float3 blended_lin = lerp(lin, q_lin, t);
+    return saturate(ApplyGammaCorrection(blended_lin));
+}
+
+float3 apply_sobel_edge(uint2 id, float3 rgb, uint2 texSize)
+{
+    float Gx = ZERO;
+    float Gy = ZERO;
+
+    [unroll]
+    for (int i = 0; i < 9; i++)
+    {
+        int2 coord = int2(id) + SOBEL_OFFSETS[i];
+        coord.x = clamp(coord.x, 0, int(texSize.x) - 1);
+        coord.y = clamp(coord.y, 0, int(texSize.y) - 1);
+
+        float3 sample = InputTexture[uint2(coord)].rgb;
+        float lum = dot(sample, LUMINANCE_WEIGHTS);
+
+        Gx += lum * SOBEL_X[i];
+        Gy += lum * SOBEL_Y[i];
+    }
+
+    float edgeVal = sqrt(Gx * Gx + Gy * Gy);
+    edgeVal -= SOBEL_THRESHOLD;
+    edgeVal = saturate(edgeVal / THRESHOLD_RANGE);
+
+    float magnitudeAbs = abs(SobelEdgeMagnitude);
+    float scale = magnitudeAbs * MAGNITUDE_SCALE_06 * SOBEL_STRENGTH;
+    edgeVal = saturate(edgeVal * scale);
+
+    float3 edgeColor = (SobelEdgeMagnitude > ZERO) ? float3(ZERO, ZERO, ZERO) : float3(ONE, ONE, ONE);
+
+    rgb = lerp(rgb, edgeColor, edgeVal);
+    return saturate(rgb);
+}
+
+float3 rgb_to_hsl(float3 rgb)
+{
+    float r = rgb.r, g = rgb.g, b = rgb.b;
+
+    float max_c = max(max(r, g), b);
+    float min_c = min(min(r, g), b);
+
+    float l = (max_c + min_c) * HALF_CONST;
+    float h = ZERO;
+    float s = ZERO;
+
+    if (max_c != min_c)
+    {
+        float delta = max_c - min_c;
+        s = l > HALF_CONST ? delta / (TWO - max_c - min_c) : delta / (max_c + min_c);
+
+        if (max_c == r)
+        {
+            h = (g - b) / delta + (g < b ? SIX : ZERO);
+        }
+        else if (max_c == g)
+        {
+            h = (b - r) / delta + TWO;
+        }
+        else
+        {
+            h = (r - g) / delta + FOUR;
+        }
+        h *= ONE_SIXTH;
+    }
+
+    return float3(h, s, l);
+}
+
+float hue_to_rgb(float p, float q, float t)
+{
+    t = frac(t);
+    if (t < ONE_SIXTH)
+        return p + (q - p) * SIX * t;
+    if (t < HALF_CONST)
+        return q;
+    if (t < TWO_THIRDS)
+        return p + (q - p) * (TWO_THIRDS - t) * SIX;
+    return p;
+}
+
+float3 hsl_to_rgb(float3 hsl)
+{
+    float h = hsl.x, s = hsl.y, l = hsl.z;
+    float r, g, b;
+
+    if (s == ZERO)
+    {
+        r = g = b = l;
+    }
+    else
+    {
+        float q = l < HALF_CONST ? l * (ONE + s) : l + s - l * s;
+        float p = TWO * l - q;
+
+        r = hue_to_rgb(p, q, h + ONE_THIRD);
+        g = hue_to_rgb(p, q, h);
+        b = hue_to_rgb(p, q, h - ONE_THIRD);
+    }
+
+    return float3(r, g, b);
+}
+
+float3 apply_color_adjustments(float3 rgb)
+{
+    float3 hsl = rgb_to_hsl(rgb);
+    hsl.x = apply_hue(hsl.x, HueMagnitude);
+    hsl.y = apply_vibrance(hsl.y, VibranceMagnitude);
+    hsl.y = apply_saturation(hsl.y, SaturationMagnitude);
+
+    rgb = hsl_to_rgb(hsl);
+    rgb = apply_black(rgb, BlackMagnitude);
+    rgb = apply_white(rgb, WhiteMagnitude);
+    rgb = apply_temperature(rgb, TemperatureMagnitude);
+    rgb = apply_tint(rgb, TintMagnitude);
+    rgb = apply_gamma(rgb, GammaMagnitude);
+    rgb = apply_brightness(rgb, BrightnessMagnitude);
+    rgb = apply_exposure(rgb, ExposureMagnitude);
+    rgb = apply_contrast(rgb, ContrastMagnitude);
+    rgb = apply_shadow(rgb, ShadowMagnitude);
+    rgb = apply_highlight(rgb, HighlightMagnitude);
+    rgb = apply_posterize(rgb, PosterizeMagnitude);
+    
+    return rgb;
+}
+
+float3 apply_colorize(float3 rgb)
+{
+    float3 result_rgb = rgb;
+
+    for (int i = 0; i < ColorReplacementCount; i++)
+    {
+        float3 sourceColor = pow(max(SourceColors[i], ZERO), GAMMA);
+        float3 targetColor = pow(max(TargetColors[i], ZERO), GAMMA);
+
+        float colorDistance = distance(rgb, sourceColor);
+
+        float blendFactor = smoothstep(ZERO, ColorizeSmoothness, ColorizeThreshold - colorDistance);
+
+        result_rgb = lerp(result_rgb, targetColor, blendFactor);
+    }
+
+    return result_rgb;
+}
+
+[numthreads(16, 16, 1)]
+void CSMain (uint3 id : SV_DispatchThreadID)
+{
+    uint2 texSize;
+    InputTexture.GetDimensions(texSize.x, texSize.y);
+    
+    float4 pixel = InputTexture[id.xy];
+    float3 rgb = pixel.rgb;
+    
+    rgb = apply_pixelate(id.xy, rgb, texSize);
+    rgb = apply_sharpen(id.xy, rgb, texSize);
+    rgb = apply_clarity(id.xy, rgb, texSize);
+    rgb = apply_bloom(id.xy, rgb, texSize);
+    rgb = apply_smooth(id.xy, rgb, texSize);
+    rgb = apply_blur(id.xy, rgb, texSize);
+    rgb = apply_glamour(id.xy, rgb, texSize);
+    rgb = apply_color_adjustments(rgb);
+    rgb = apply_dehaze(id.xy, rgb, texSize);
+    rgb = apply_chromatic_aberration(id.xy, rgb, texSize);
+    rgb = apply_grain(id.xy, rgb, texSize);
+    rgb = apply_vignette(id.xy, rgb, texSize);
+    rgb = apply_sobel_edge(id.xy, rgb, texSize);
+    
+    if (ColorReplacementCount > 0)
+    {
+        rgb = apply_colorize(rgb);
+    }
+    
+    Result[id.xy] = float4(rgb, pixel.a);
+}

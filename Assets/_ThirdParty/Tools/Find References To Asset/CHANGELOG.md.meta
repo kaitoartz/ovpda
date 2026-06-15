@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 454bdf128949d4d90ba27d98ebc5e977
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 271348
+  packageName: Find References To Asset
+  packageVersion: 1.0.1
+  assetPath: Assets/_ThirdParty/Tools/Find References To Asset/CHANGELOG.md
+  uploadId: 805046

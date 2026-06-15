@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 27cac1bd7c001400881e92ad79a4a199
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 271348
+  packageName: Find References To Asset
+  packageVersion: 1.0.1
+  assetPath: Assets/_ThirdParty/Tools/Find References To Asset/Demo Project/Prefabs/Geometry/Sphere.prefab
+  uploadId: 805046

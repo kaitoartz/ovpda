@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 0d4a67a3a59922a4b88504326f9aed24
+DefaultImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 313611
+  packageName: C# Extensions
+  packageVersion: 2.10.1
+  assetPath: Assets/_ThirdParty/Tools/SABI/C# Extensions/C# Extension Example/Example.unity
+  uploadId: 783028

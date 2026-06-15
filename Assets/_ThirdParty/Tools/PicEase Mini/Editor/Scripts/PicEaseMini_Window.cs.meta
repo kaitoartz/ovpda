@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: a04ea8824fb2f3b4abe4280146200d9b
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 314430
+  packageName: PicEase Mini
+  packageVersion: 1.5.0
+  assetPath: Assets/PicEase Mini/Editor/Scripts/PicEaseMini_Window.cs
+  uploadId: 792156

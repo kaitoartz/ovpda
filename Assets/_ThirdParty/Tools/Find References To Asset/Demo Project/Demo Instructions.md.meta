@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 2535d9f453bb946c392aa628b28767b6
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 271348
+  packageName: Find References To Asset
+  packageVersion: 1.0.1
+  assetPath: Assets/_ThirdParty/Tools/Find References To Asset/Demo Project/Demo
+    Instructions.md
+  uploadId: 805046

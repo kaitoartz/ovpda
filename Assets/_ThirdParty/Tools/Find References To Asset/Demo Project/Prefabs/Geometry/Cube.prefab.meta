@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: dc63d0337443746598a82bf4a596b3e4
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 271348
+  packageName: Find References To Asset
+  packageVersion: 1.0.1
+  assetPath: Assets/_ThirdParty/Tools/Find References To Asset/Demo Project/Prefabs/Geometry/Cube.prefab
+  uploadId: 805046

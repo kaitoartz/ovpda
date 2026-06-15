@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34b357e401516b74c916c7f8bdf349d6, type: 3}
+  m_Name: MultiSceneToolsConfig
+  m_EditorClassIdentifier: 
+  packagePath: Assets/Multi Scene Tools Lite
+  registeredPackageVersion: 1.0.2
+  <UseBootScene>k__BackingField: 0
+  currentLoadedCollection:
+  - {fileID: 0}
+  <EditorStartedInCollection>k__BackingField:
+  - {fileID: 0}
+  _ProjectCollections: []
+  <LogOnSceneChange>k__BackingField: 0
+  <_BootScenePath>k__BackingField: Assets/00-Level/Scenes/01-Main
+  <_SceneCollectionPath>k__BackingField: Assets/_ScriptableObjects/MultiSceneTools/Collections
+  <BootScene>k__BackingField:
+    m_Handle: 0
+  <startWizardOnUpdate>k__BackingField: 1
+  <_TargetBootScene>k__BackingField: {fileID: 0}
+  wasCollectionClosed: 0
+  wasCollectionOpened: 0

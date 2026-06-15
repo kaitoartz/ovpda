@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 517c1a64c4d22f84d8482f0204570964
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 312317
+  packageName: Vertex Color Debugger
+  packageVersion: 1.0
+  assetPath: Assets/Vertex Color Debugger/Shaders/VertexColorG.shader
+  uploadId: 736090

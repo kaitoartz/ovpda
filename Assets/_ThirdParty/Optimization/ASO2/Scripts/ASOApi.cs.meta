@@ -1,0 +1,19 @@
+fileFormatVersion: 2
+guid: fa27592eac5c5e04f82a2300c0508e53
+timeCreated: 1503521357
+licenseType: Store
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 94198
+  packageName: ASO 2
+  packageVersion: 1.2
+  assetPath: Assets/ASO2/Scripts/ASOApi.cs
+  uploadId: 204698

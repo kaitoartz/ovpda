@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 0
+    path: Assets/_ThirdParty/Art/VFX/Casual_Hit/DemosScene/Casual_Hit.unity
+    guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 0
+    path: Assets/00-Level/Scenes/00-Combat.unity
+    guid: 078c13aa16271d242a2a2ff34f24764c
+  - enabled: 0
+    path: Assets/00-Level/Scenes/GardenScene.unity
+    guid: 81e71078978223e4c8ffbf973484c9c5
+  - enabled: 1
+    path: Assets/_OVPDA-PROJECT/00-Level/Scenes/00-Main.unity
+    guid: cab5ac7d34d4c3f46a921158a0ad1288
+  m_configObjects:
+    com.unity.input.settings: {fileID: 11400000, guid: 9e7be553448fa2546aea5752021cbcf7, type: 2}
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 4419d82f33d36e848b3ed5af4c8da37e, type: 3}
+  m_UseUCBPForAssetBundles: 0

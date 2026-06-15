@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: a1ef0118ebe22c847bf9fd22b7ff4b02
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 312317
+  packageName: Vertex Color Debugger
+  packageVersion: 1.0
+  assetPath: Assets/Vertex Color Debugger/Demo/Prefabs/VertexPaintCube.prefab
+  uploadId: 736090

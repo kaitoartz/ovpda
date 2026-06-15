@@ -1,0 +1,21 @@
+fileFormatVersion: 2
+guid: 960a3b3862af37944a9882b4749e252a
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - ComputeShaderImage: {instanceID: 0}
+  - FallbackFont: {instanceID: 0}
+  - FallbackTexture2D: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 314430
+  packageName: PicEase Mini
+  packageVersion: 1.5.0
+  assetPath: Assets/PicEase Mini/Editor/Scripts/PicEaseMini_Session.cs
+  uploadId: 792156

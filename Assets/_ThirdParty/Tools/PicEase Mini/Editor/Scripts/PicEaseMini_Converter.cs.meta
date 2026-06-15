@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 836ef9c662e11ac418c6ce969cec459d
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 314430
+  packageName: PicEase Mini
+  packageVersion: 1.5.0
+  assetPath: Assets/PicEase Mini/Editor/Scripts/PicEaseMini_Converter.cs
+  uploadId: 792156
